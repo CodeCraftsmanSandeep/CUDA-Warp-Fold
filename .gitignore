@@ -1,0 +1,23 @@
+# Build artifacts
+*.out
+*.o
+*.obj
+*.exe
+input_generator
+
+# Generated inputs and logs
+input/
+inputs/
+out/
+nohup.out
+*.log
+*.tmp
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
