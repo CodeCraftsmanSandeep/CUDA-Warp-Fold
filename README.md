@@ -12,7 +12,7 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/CudaWrapfold/releases/tag/v1.1.0)
 [![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
 [![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
-[![YouTube](https://img.shields.io/badge/YouTube-watch%20from%20the%20start-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8)
+[![YouTube](https://img.shields.io/badge/YouTube-watch%20from%20the%20start-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=0s)
 
 </div>
 
@@ -28,7 +28,7 @@ On compute capability 7.5, warp-stride addition of **2.11 billion integers** fin
 
 <div align="center">
 
-[![Watch the video on YouTube from the start](docs/youtube_video_thumb.jpg)](https://www.youtube.com/watch?v=yqO2rcHplB8)
+[![Watch the video on YouTube from the start](docs/youtube_video_thumb.jpg)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=0s)
 
 **Click the video to watch on YouTube from the start** · 1:21:51 · loop patterns at [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
 
@@ -225,7 +225,7 @@ CudaWrapfold/
 
 ## Watch the concepts
 
-The [thesis presentation](https://www.youtube.com/watch?v=yqO2rcHplB8) walks through GPU threads, warps, reductions, and the three loop patterns used in this repo. Jump to a chapter:
+The [thesis presentation](https://www.youtube.com/watch?v=yqO2rcHplB8&t=0s) walks through GPU threads, warps, reductions, and the three loop patterns used in this repo. Jump to a chapter:
 
 | Time | Topic |
 |---|---|
