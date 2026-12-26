@@ -28,9 +28,9 @@ On compute capability 7.5, warp-stride addition of **2.11 billion integers** fin
 
 <div align="center">
 
-[![Watch on YouTube from the start](https://img.shields.io/badge/%E2%96%B6%20Watch%20on%20YouTube-start%20from%20the%20beginning-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8)
+[![Watch the video on YouTube from the start](docs/youtube_preview.jpg)](https://www.youtube.com/watch?v=yqO2rcHplB8)
 
-**[Watch the walkthrough](https://www.youtube.com/watch?v=yqO2rcHplB8)** · 1:21:51 · loop patterns at [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
+**Click the video to watch on YouTube from the start** · 1:21:51 · loop patterns at [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
 
 </div>
 
@@ -211,7 +211,7 @@ CudaWrapfold/
 ├── include/             Shared CUDA helpers and CCCL submodule
 ├── tools/               Input generator
 ├── results/             Published benchmark CSVs
-├── docs/                BID Workshop 2026 slides
+├── docs/                BID Workshop 2026 slides and video thumbnail
 ├── samples/             Tiny inputs that show the file format
 ├── scripts/             Batch experiment scripts and repo checks
 ├── Makefile             Build every kernel into build/
