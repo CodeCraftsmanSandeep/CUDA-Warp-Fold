@@ -1,4 +1,4 @@
-N,Sum,Num-of-runs,Mean-time(ms),Median-time(ms),Standard-deviation(ms)
+N,Result,Mean-time(ms),Median-time(ms),Standard-deviation(ms)
 100,585623,0.019724,0.015974,0.010133
 125,729687,0.012441,0.010967,0.003916
 2000000,11878019849,0.043522,0.041962,0.005852
