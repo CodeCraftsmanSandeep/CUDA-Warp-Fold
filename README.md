@@ -10,7 +10,9 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![CUDA](https://img.shields.io/badge/CUDA-sm__75-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![Language](https://img.shields.io/badge/language-CUDA%20%2F%20C%2B%2B17-00599C)](src/)
 [![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/CodeCraftsmanSandeep/CudaWrapfold/releases/tag/v1.0.0)
-[![Talk](https://img.shields.io/badge/ICPP%202026-BID%20talk-orange)](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
+[![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
+[![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
+[![YouTube](https://img.shields.io/badge/YouTube-watch%20the%20talk-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
 
 </div>
 
@@ -21,6 +23,16 @@ On compute capability 7.5, warp-stride addition of **2.11 billion integers** fin
 | 2.11B ints | Warp vs grid | Warp vs Thrust | Pair kernels at 1.25B |
 |:---:|:---:|:---:|:---:|
 | **14.46 ms** | **1.56x** | **1.19x** | **~1.40x** vs grid |
+
+</div>
+
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s">
+  <img src="docs/youtube_preview.jpg" alt="Watch the walkthrough of grid-stride, block-stride, and warp-stride GPU kernels" width="720">
+</a>
+
+**[Watch the walkthrough](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)** · loop patterns start at 58:46 · full presentation is 1:21:51
 
 </div>
 
@@ -199,6 +211,7 @@ CudaWrapfold/
 ├── include/             Shared CUDA helpers and CCCL submodule
 ├── tools/               Input generator
 ├── results/             Published benchmark CSVs
+├── docs/                BID Workshop 2026 slides and video preview
 ├── samples/             Tiny inputs that show the file format
 ├── scripts/             Batch experiment scripts and repo checks
 ├── Makefile             Build every kernel into build/
@@ -210,11 +223,39 @@ CudaWrapfold/
 
 ---
 
-## Talk
+## Watch the concepts
 
-The loop patterns and the original measurements were presented at the BID workshop, ICPP 2026:
+The thesis presentation walks through GPU threads, warps, reductions, and the three loop patterns used in this repo.
 
-**[Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)**
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s">
+  <img src="docs/youtube_preview.jpg" alt="YouTube preview of the GPU loop-pattern presentation" width="640">
+</a>
+
+</div>
+
+| Time | Topic |
+|---|---|
+| [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s) | Efficient global memory access patterns |
+| [1:01:17](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3677s) | Reduction problem |
+| [1:13:01](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4381s) | Grid-stride access pattern |
+| [1:14:18](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4458s) | Block-stride access pattern |
+| [1:15:19](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4519s) | Warp-stride access pattern |
+| [1:16:00](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4560s) | Speedup for addition, Thrust, CUB, dot product, and norms |
+
+- Full video: [Btech Thesis Project Presentation (Part II)](https://www.youtube.com/watch?v=yqO2rcHplB8)
+- Playlist: [https://www.youtube.com/playlist?list=PLmIfBtWe0jxu64aC2A2qccVPQVLUMyqXl](https://www.youtube.com/playlist?list=PLmIfBtWe0jxu64aC2A2qccVPQVLUMyqXl)
+
+## BID Workshop 2026
+
+This work was presented at **BID Workshop 2026** (Benchmarking in the Data Center), co-located with ICPP 2026.
+
+- Workshop website: [https://parallel.computer/](https://parallel.computer/)
+- Slides in this repo: [`docs/bid_workshop_2026_slides.pdf`](docs/bid_workshop_2026_slides.pdf)
+- Original slides URL: [https://parallel.computer/presentations/ICPP26/Sandeep.pdf](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
+
+The PDF is stored in the repository so the slides stay available if the workshop URL is taken down. Talk title: *Enhancing GPU Performance through Optimized Loop Patterns*.
 
 ---
 
