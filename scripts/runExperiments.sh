@@ -1,9 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Run grid, block, and warp binaries from one folder.
+set -euo pipefail
 
-set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 
 if [ "$#" -ne 3 ]; then
-    echo "Usage: ./runExperiments.sh <exec_dir> <input_dir> <output_dir>"
+    echo "Usage: ./scripts/runExperiments.sh <exec_dir> <input_dir> <output_dir>"
     exit 1
 fi
 

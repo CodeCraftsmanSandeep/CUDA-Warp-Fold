@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: bash runAll.sh [--Module1] [--Module2] ... [--Standard] --input_dir=INPUT_DIR --output_dir=OUTPUT_DIR
-# Example: bash runAll.sh --DotProduct --Standard --input_dir=../inputs --output_dir=../out
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+# Usage: bash scripts/runAll.sh [--Module1] [--Module2] ... [--Standard] --input_dir=INPUT_DIR --output_dir=OUTPUT_DIR
+# Example: bash scripts/runAll.sh --DotProduct --Standard --input_dir=inputs --output_dir=out
 
 # Default "standard" sizes (multiplied by 1e7):
 standard_ns=(2000000 10000000 100000000 400000000 600000000 800000000 1000000000 1250000000)
