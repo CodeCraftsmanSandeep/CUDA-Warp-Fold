@@ -29,7 +29,7 @@ need results/reduction/addition/warp_stride.csv
 need results/reduction/addition/thrust.csv
 need results/reduction/addition/cub.csv
 need docs/bid_workshop_2026_slides.pdf
-need docs/youtube_preview.jpg
+need docs/youtube_video_thumb.jpg
 
 echo "Checking CCCL submodule..."
 if [[ ! -f include/cccl/cub/cub/cub.cuh ]]; then

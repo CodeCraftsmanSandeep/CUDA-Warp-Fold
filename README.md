@@ -28,7 +28,7 @@ On compute capability 7.5, warp-stride addition of **2.11 billion integers** fin
 
 <div align="center">
 
-[![Watch the video on YouTube from the start](docs/youtube_preview.jpg)](https://www.youtube.com/watch?v=yqO2rcHplB8)
+[![Watch the video on YouTube from the start](docs/youtube_video_thumb.jpg)](https://www.youtube.com/watch?v=yqO2rcHplB8)
 
 **Click the video to watch on YouTube from the start** · 1:21:51 · loop patterns at [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
 
