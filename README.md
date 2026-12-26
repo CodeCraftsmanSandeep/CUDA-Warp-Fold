@@ -1,154 +1,157 @@
-# CUDA-Efficient Memory Access Patterns
+# CudaWrapfold
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CUDA Version](https://img.shields.io/badge/CUDA-sm_75-blue.svg)](https://developer.nvidia.com/cuda-gpus)
+CUDA kernels for reduction, dot product, and vector norms. Each kernel reads global memory with a **grid-stride**, **block-stride**, or **warp-stride** loop, then finishes with a tree reduction.
 
-This repository presents state-of-the-art memory access patterns tailored for CUDA applications. It extends the widely adopted grid-stride access paradigm with innovative techniques that enhance memory coalescence, spatial locality, and load balancing, while minimizing warp divergence.
+On an NVIDIA GPU with compute capability 7.5, warp-stride addition over 2.11 billion integers is about **56% faster than grid-stride** and about **19% faster than Thrust**. CUB is in the same range as warp-stride on that input.
 
----
+[MIT License](LICENSE) · Talk: [Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf) · BID workshop, ICPP 2026
 
-## Table of Contents
+## What you can run
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Repository Structure](#repository-structure)
-- [Compilation and Execution](#compilation-and-execution)
-- [Benchmark Results](#benchmark-results)
-- [Usage and Extensions](#usage-and-extensions)
-- [License](#license)
-- [Contact](#contact)
+| Folder | Problem | Input |
+|---|---|---|
+| `Reduction/Addition` | Sum of one array | one vector file |
+| `Reduction/Min` | Minimum of one array | one vector file |
+| `Reduction/GCD` | GCD of one array | one vector file |
+| `Reduction/BitwiseXor` | XOR of one array | one vector file |
+| `DotProduct` | Dot product of two vectors | two vector files |
+| `L1Norm`, `L2Norm`, `LInfNorm` | Vector norms | two vector files |
+| `applications/Frobenius_norm` | Matrix Frobenius norm | one matrix file |
 
----
+Every GPU program prints a CSV line with the result and the mean, median, and standard deviation over 11 timed runs. The first run is checked against a CPU result.
 
-## Overview
+## Quick start
 
-Efficient global memory access is crucial in GPU computing. Our implementation extends traditional grid-stride loops by incorporating block-stride and warp-stride techniques to achieve:
-- **Maximized memory coalescing**
-- **Enhanced spatial locality for each CUDA thread**
-- **Even workload distribution and efficient load balancing**
-- **Minimal warp divergence (at most one divergence per warp)**
-
-These improvements directly translate into superior performance for reduction operations and can be readily applied to other HPC kernels.
-
----
-
-## Key Features
-
-| Feature                                | Description                                                                                         |
-|----------------------------------------|-----------------------------------------------------------------------------------------------------|
-| **Coalesced Memory Access**            | Optimizes memory transactions for maximum throughput.                                             |
-| **Improved Spatial Locality**          | Enhances data access patterns compared to conventional grid-stride methods.                         |
-| **Efficient Load Balancing**           | Ensures even distribution of work across threads to eliminate idle cycles.                         |
-| **Minimal Warp Divergence**            | Limits divergence to a maximum of one per warp, preserving parallel efficiency.                     |
-
----
-
-## Repository Structure
-
-```plaintext
-CUDA-Efficient-Memory-Access-Patterns/
-├── ourImplementations/
-│   │── efficientStridePatterns/
-│   │   ├── blockStrideTreeReduction.cu
-│   │   ├── blockStrideTreeReduction.out
-│   │   ├── gridStrideTreeReduction.cu
-│   │   ├── gridStrideTreeReduction.out
-│   │   ├── warpStrideTreeReduction.cu
-│   │   ├── warpStrideTreeReduction.out
-│   │   ├── warpStrideTreeReductionUnrolled4.cu
-│   │   ├── warpStrideTreeReductionUnrolled4.out
-│   │   ├── warpStrideTreeReductionUnrolled16.cu
-│   │   └── warpStrideTreeReductionUnrolled16.out
-│   └── src.cu
-├── thrustReduction/
-│   ├── thrustReduction.cu
-│   └── thrustReduction.out
-└── README.md
-```
-
----
-
-## Compilation and Execution
-
-### Building the Code
-
-To compile the implementations, use the NVIDIA CUDA Compiler (`nvcc`). For example, to compile the block-stride tree reduction, run:
+You need an NVIDIA GPU, the CUDA toolkit (`nvcc`), and a C++17 compiler.
 
 ```bash
-nvcc -arch=sm_75 ourImplementations/efficientStridePatterns/blockStrideTreeReduction.cu ourImplementations/src.cu -o ourImplementations/efficientStridePatterns/blockStrideTreeReduction.out
+git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/CudaWrapfold.git
+cd CudaWrapfold
+./run.sh demo
 ```
 
-> **Note:** Replace `sm_75` with the appropriate compute capability for your GPU if necessary.
+`./run.sh demo` builds the addition kernels, writes a 1,000,000-element input file, and runs grid-stride, block-stride, and warp-stride.
 
-### Running the Executable
-
-After compilation, you can run the executable as follows:
+If your GPU is not `sm_75`:
 
 ```bash
-./ourImplementations/efficientStridePatterns/blockStrideTreeReduction.out < input > output
+make ARCH=sm_80 Addition
 ```
 
-- Standard sizes which we considered for benchmarking:
-    - For one array only: (all are X 1e7) array size is
-        - 0.37
-        - 1.00
-        - 9.00
-        - 17.00
-        - 49.00
-        - 73.00
-        - 113.00
-        - 153.00
-        - 195.00
-        - 211.00
-    - For two arrays: (all array sizes are X 1e7) each array size is
-        - 0.20
-        - 1.00
-        - 10.00
-        - 40.00
-        - 60.00
-        - 80.00
-        - 100.00
-        - 125.00
+Replace `sm_80` with your compute capability.
 
----
+## Build and run by hand
 
-## Benchmark Results
+```bash
+git submodule update --init --recursive
+make Addition
+make generator
+./run.sh generate 10000000
+./Reduction/Addition/warpStride.out input/int_10000000.txt
+```
 
-Below is a summary of benchmark performance comparing our optimized implementations with traditional grid-stride loops and Thrust-based reductions:
+Two-vector kernels take two files of the same length:
 
-| Implementation                           | Speedup vs. Grid-Stride | Speedup vs. Thrust Reduction |
-|------------------------------------------|-------------------------:|-----------------------------:|
-| **Warp-Strided Reduction**               |            **+50%**      |            **+18%**          |
-| Block-Strided Reduction                  |            +25%         |            _              |
-| Traditional Grid-Stride Reduction        |             Baseline     |            Baseline          |
+```bash
+make DotProduct
+./run.sh generate-pair 10000000
+./DotProduct/warpStride.out inputs/int1_10000000.txt inputs/int2_10000000.txt
+```
 
-*Results obtained on NVIDIA GPU (Compute Capability 7.5) using large input sizes typical of HPC applications.*
+Useful commands:
 
----
+```bash
+make help
+./run.sh --help
+make check
+make clean
+```
 
-## Usage and Extensions
+## Input format
 
-Researchers and developers are encouraged to:
-- **Examine and modify the code:** Explore the implementations in the `ourImplementations/efficientStridePatterns/` directory.
-- **Integrate with other projects:** The modular design allows easy incorporation into broader HPC frameworks.
-- **Contribute improvements:** Submit pull requests or open issues to enhance functionality or extend support to additional access patterns.
+A vector file starts with `N`, then `N` integers:
 
-Comprehensive documentation is provided within the repository to facilitate reproduction and extension of our results.
+```text
+8
+1
+2
+3
+4
+5
+6
+7
+8
+```
 
----
+A sample file is in [`samples/vector_8.txt`](samples/vector_8.txt). Generate larger files with `./run.sh generate <n>`.
+
+A Frobenius-norm file starts with `2 rows cols`, then the matrix values. See [`samples/matrix_2x3.txt`](samples/matrix_2x3.txt).
+
+## How the three loops read memory
+
+For an array `A[0..N)`:
+
+- **Grid-stride.** Thread `t` reads `A[t]`, `A[t + gridSize]`, `A[t + 2*gridSize]`, …
+- **Block-stride.** Threads in a block walk a contiguous chunk with stride `blockDim`.
+- **Warp-stride.** Threads in a warp walk a contiguous chunk with stride 32.
+
+Warp-stride keeps neighboring threads on neighboring addresses, which is the access pattern global memory likes. The kernels then reduce with warp shuffles and a small shared-memory tree.
+
+Start with these files:
+
+1. [`Reduction/Addition/gridStride.cu`](Reduction/Addition/gridStride.cu)
+2. [`Reduction/Addition/blockStride.cu`](Reduction/Addition/blockStride.cu)
+3. [`Reduction/Addition/warpStride.cu`](Reduction/Addition/warpStride.cu)
+4. [`Reduction/Addition/src.cu`](Reduction/Addition/src.cu) for host setup, timing, and the CPU check
+
+## Published results
+
+CSV files from the original GPU runs are in [`results/`](results/). Times are milliseconds.
+
+Addition, `N = 2,110,000,000`:
+
+| Kernel | Mean time (ms) | Speedup vs grid-stride |
+|---|---:|---:|
+| Grid-stride | 22.59 | 1.00x |
+| Block-stride | 19.66 | 1.15x |
+| Warp-stride | 14.46 | 1.56x |
+| Thrust | 17.20 | 1.31x |
+| CUB | 14.39 | 1.57x |
+
+Dot product, `N = 1,250,000,000`: warp-stride is about **1.41x** grid-stride.  
+L1 norm, `N = 1,000,000,000`: warp-stride is about **1.37x** grid-stride.  
+See [`results/README.md`](results/README.md) for the CSV layout.
+
+Small arrays can favor grid-stride. The warp-stride and block-stride gains show up once each thread has enough work.
+
+## Repository layout
+
+```text
+CudaWrapfold/
+├── Reduction/           Addition, Min, GCD, BitwiseXor
+├── DotProduct/          Two-vector dot product
+├── L1Norm/ L2Norm/ LInfNorm/
+├── applications/        Frobenius norm
+├── include/             Shared CUDA helpers and CCCL submodule
+├── results/             Published benchmark CSVs
+├── samples/             Tiny inputs that show the file format
+├── scripts/             Batch experiment scripts and repo checks
+├── Makefile             Build every kernel
+├── run.sh               Demo, input generation, and one-shot runs
+└── input_generator.cpp  Random integer vectors
+```
+
+`scripts/` still contains the original batch runners. New users should start with `./run.sh`.
+
+## Requirements
+
+- NVIDIA GPU
+- CUDA toolkit with `nvcc`
+- C++17 host compiler
+- Git submodules (`include/cccl`)
+
+The published numbers were measured on compute capability 7.5. Other GPUs will compile with `ARCH=sm_XX`, and the ranking of kernels can change.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Contact
-
-For questions, collaborations, or further information, please contact:
-- **Name:** Chekkala Sandeep Reddy
-- **GitHub:** https://github.com/CodeCraftsmanSandeep
-
----
-
-*We welcome your contributions to further advance the field of GPU-accelerated high-performance computing!*
+MIT. See [LICENSE](LICENSE).
