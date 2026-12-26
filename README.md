@@ -12,7 +12,7 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/CodeCraftsmanSandeep/CudaWrapfold/releases/tag/v1.0.0)
 [![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
 [![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
-[![YouTube](https://img.shields.io/badge/YouTube-watch%20the%20talk-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
+[![YouTube](https://img.shields.io/badge/YouTube-watch%20from%20the%20start-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8)
 
 </div>
 
@@ -28,11 +28,9 @@ On compute capability 7.5, warp-stride addition of **2.11 billion integers** fin
 
 <div align="center">
 
-<a href="https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s">
-  <img src="docs/youtube_preview.jpg" alt="Watch the walkthrough of grid-stride, block-stride, and warp-stride GPU kernels" width="720">
-</a>
+[![Watch on YouTube from the start](https://img.shields.io/badge/%E2%96%B6%20Watch%20on%20YouTube-start%20from%20the%20beginning-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8)
 
-**[Watch the walkthrough](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)** · loop patterns start at 58:46 · full presentation is 1:21:51
+**[Watch the walkthrough](https://www.youtube.com/watch?v=yqO2rcHplB8)** · 1:21:51 · loop patterns at [58:46](https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s)
 
 </div>
 
@@ -110,7 +108,7 @@ Warp-stride pulls ahead once each thread has enough work. At N = 3.8 million, gr
 
 GCD is the exception. Each step does integer division, so the kernel is compute-heavy. At N = 2.11B, warp-stride is **29.47 ms** and grid-stride is **27.59 ms**. The memory pattern helps most when the kernel is waiting on loads.
 
-Frobenius warp-stride is about **569x** the CPU baseline on the largest matrix (`results/frobenius_norm/`).
+Frobenius warp-stride is about **569x** the CPU baseline on the largest matrix ([`results/frobenius_norm/`](results/frobenius_norm/)).
 
 ---
 
@@ -134,13 +132,15 @@ Every GPU program prints a CSV line with the result and the mean, median, and st
 
 You need an NVIDIA GPU, the CUDA toolkit (`nvcc`), and a C++17 compiler.
 
+Clone [CudaWrapfold](https://github.com/CodeCraftsmanSandeep/CudaWrapfold), then run the demo:
+
 ```bash
 git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/CudaWrapfold.git
 cd CudaWrapfold
 ./run.sh demo
 ```
 
-`./run.sh demo` builds the addition kernels, writes a 1,000,000-element input file, and runs grid-stride, block-stride, and warp-stride.
+[`./run.sh demo`](run.sh) builds the addition kernels, writes a 1,000,000-element input file, and runs grid-stride, block-stride, and warp-stride.
 
 If your GPU is not `sm_75`:
 
@@ -193,7 +193,7 @@ A vector file starts with `N`, then `N` integers:
 8
 ```
 
-A sample file is in [`samples/vector_8.txt`](samples/vector_8.txt). Generate larger files with `./run.sh generate <n>`.
+A sample file is in [`samples/vector_8.txt`](samples/vector_8.txt). Generate larger files with [`./run.sh generate <n>`](run.sh).
 
 A Frobenius-norm file starts with `2 rows cols`, then the matrix values. See [`samples/matrix_2x3.txt`](samples/matrix_2x3.txt).
 
@@ -211,7 +211,7 @@ CudaWrapfold/
 ├── include/             Shared CUDA helpers and CCCL submodule
 ├── tools/               Input generator
 ├── results/             Published benchmark CSVs
-├── docs/                BID Workshop 2026 slides and video preview
+├── docs/                BID Workshop 2026 slides
 ├── samples/             Tiny inputs that show the file format
 ├── scripts/             Batch experiment scripts and repo checks
 ├── Makefile             Build every kernel into build/
@@ -219,21 +219,13 @@ CudaWrapfold/
 └── build/               Compiled binaries (created by make)
 ```
 
-`scripts/` still contains the original batch runners. New users should start with `./run.sh`. CSV layout is in [`results/README.md`](results/README.md).
+[`scripts/`](scripts/) still contains the original batch runners. New users should start with [`./run.sh`](run.sh). CSV layout is in [`results/README.md`](results/README.md).
 
 ---
 
 ## Watch the concepts
 
-The thesis presentation walks through GPU threads, warps, reductions, and the three loop patterns used in this repo.
-
-<div align="center">
-
-<a href="https://www.youtube.com/watch?v=yqO2rcHplB8&t=3526s">
-  <img src="docs/youtube_preview.jpg" alt="YouTube preview of the GPU loop-pattern presentation" width="640">
-</a>
-
-</div>
+The [thesis presentation](https://www.youtube.com/watch?v=yqO2rcHplB8) walks through GPU threads, warps, reductions, and the three loop patterns used in this repo. Jump to a chapter:
 
 | Time | Topic |
 |---|---|
@@ -244,18 +236,17 @@ The thesis presentation walks through GPU threads, warps, reductions, and the th
 | [1:15:19](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4519s) | Warp-stride access pattern |
 | [1:16:00](https://www.youtube.com/watch?v=yqO2rcHplB8&t=4560s) | Speedup for addition, Thrust, CUB, dot product, and norms |
 
-- Full video: [Btech Thesis Project Presentation (Part II)](https://www.youtube.com/watch?v=yqO2rcHplB8)
-- Playlist: [https://www.youtube.com/playlist?list=PLmIfBtWe0jxu64aC2A2qccVPQVLUMyqXl](https://www.youtube.com/playlist?list=PLmIfBtWe0jxu64aC2A2qccVPQVLUMyqXl)
+Playlist: [Btech Thesis Project Presentation](https://www.youtube.com/playlist?list=PLmIfBtWe0jxu64aC2A2qccVPQVLUMyqXl)
 
 ## BID Workshop 2026
 
-This work was presented at **BID Workshop 2026** (Benchmarking in the Data Center), co-located with ICPP 2026.
+This work was presented at [BID Workshop 2026](https://parallel.computer/) (Benchmarking in the Data Center), co-located with ICPP 2026.
 
-- Workshop website: [https://parallel.computer/](https://parallel.computer/)
+- Workshop website: [parallel.computer](https://parallel.computer/)
 - Slides in this repo: [`docs/bid_workshop_2026_slides.pdf`](docs/bid_workshop_2026_slides.pdf)
-- Original slides URL: [https://parallel.computer/presentations/ICPP26/Sandeep.pdf](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
+- Original slides URL: [Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
 
-The PDF is stored in the repository so the slides stay available if the workshop URL is taken down. Talk title: *Enhancing GPU Performance through Optimized Loop Patterns*.
+The PDF is stored in the repository so the slides stay available if the workshop URL is taken down.
 
 ---
 
@@ -264,7 +255,7 @@ The PDF is stored in the repository so the slides stay available if the workshop
 - NVIDIA GPU
 - CUDA toolkit with `nvcc`
 - C++17 host compiler
-- Git submodules (`include/cccl`)
+- Git submodules ([`include/cccl`](include/cccl))
 
 The published numbers were measured on compute capability 7.5. Other GPUs compile with `ARCH=sm_XX`, and the ranking of kernels can change.
 
