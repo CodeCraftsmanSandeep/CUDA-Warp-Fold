@@ -1,13 +1,12 @@
 # Build artifacts
+build/
 *.out
 *.o
 *.obj
 *.exe
-input_generator
 
 # Generated inputs and logs
 input/
-inputs/
 out/
 nohup.out
 *.log

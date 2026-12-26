@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-# Usage: bash scripts/runAll.sh [--Module1] [--Module2] ... [--Standard] --input_dir=INPUT_DIR --output_dir=OUTPUT_DIR
-# Example: bash scripts/runAll.sh --DotProduct --Standard --input_dir=inputs --output_dir=out
+# Usage: bash scripts/run_all.sh [--module1] [--module2] ... [--standard] --input_dir=INPUT_DIR --output_dir=OUTPUT_DIR
+# Example: bash scripts/run_all.sh --dot_product --standard --input_dir=input --output_dir=out
 
 # Default "standard" sizes (multiplied by 1e7):
 standard_ns=(2000000 10000000 100000000 400000000 600000000 800000000 1000000000 1250000000)
@@ -17,13 +17,13 @@ input_dir=""
 output_dir=""
 for arg in "$@"; do
   case "$arg" in
-    --input_dir=*) input_dir="${arg#*=}" ;;  
-    --output_dir=*) output_dir="${arg#*=}" ;;  
-    --Standard) use_standard=true ;;
-    --*) 
+    --input_dir=*) input_dir="${arg#*=}" ;;
+    --output_dir=*) output_dir="${arg#*=}" ;;
+    --standard) use_standard=true ;;
+    --*)
       name="${arg#--}"
       # Skip known args
-      if [[ "$name" != input_dir && "$name" != output_dir && "$name" != Standard ]]; then
+      if [[ "$name" != input_dir && "$name" != output_dir && "$name" != standard ]]; then
         modules+=("$name")
       fi
       ;;
@@ -51,7 +51,7 @@ for module in "${modules[@]}"; do
   make "$module"
 done
 
-# Helper: get list of input files based on --Standard flag
+# Helper: get list of input files based on --standard flag
 get_input_files() {
   if [[ "$use_standard" == true ]]; then
     for n in "${standard_ns[@]}"; do
@@ -72,8 +72,11 @@ get_input_files() {
 # Process each module
 for module in "${modules[@]}"; do
   echo "Processing module: $module"
-  # Find executables (.out)
-  mapfile -t exes < <(find "$module" -type f -name '*.out')
+  exec_dir="build/$module"
+  if [[ "$module" == addition || "$module" == min || "$module" == gcd || "$module" == bitwise_xor ]]; then
+    exec_dir="build/reduction/$module"
+  fi
+  mapfile -t exes < <(find "$exec_dir" -type f -perm -111 ! -name '.*')
   if [[ ${#exes[@]} -eq 0 ]]; then
     echo "Warning: No executables found in module '$module'" >&2
     continue
@@ -81,8 +84,8 @@ for module in "${modules[@]}"; do
 
   # For each executable, collect results
   for exe in "${exes[@]}"; do
-    exe_name=$(basename "$exe" .out)
-    res_file="$output_dir/${exe_name}Results.csv"
+    exe_name=$(basename "$exe")
+    res_file="$output_dir/${exe_name}.csv"
     echo "Creating result file: $res_file"
     # Header for each results file
     echo "n,dotProduct,mean-time(ms),median-time(ms),std-deviation(ms)" > "$res_file"
@@ -106,10 +109,14 @@ echo "Creating comparison file: $comp_file"
 # Build header
 header="n"
 for module in "${modules[@]}"; do
-  mapfile -t exes < <(find "$module" -type f -name '*.out')
+  exec_dir="build/$module"
+  if [[ "$module" == addition || "$module" == min || "$module" == gcd || "$module" == bitwise_xor ]]; then
+    exec_dir="build/reduction/$module"
+  fi
+  mapfile -t exes < <(find "$exec_dir" -type f -perm -111 ! -name '.*')
   for exe in "${exes[@]}"; do
-    exe_name=$(basename "$exe" .out)
-    header+",${exe_name}-mean(ms)"
+    exe_name=$(basename "$exe")
+    header+=",${exe_name}-mean(ms)"
   done
 done
 
@@ -117,8 +124,12 @@ echo "$header" > "$comp_file"
 
 # Determine unique sorted n values from first results file
 first_module="${modules[0]}"
-first_exe=$(find "$first_module" -type f -name '*.out' | head -n1)
-first_res="$output_dir/$(basename "$first_exe" .out)Results.csv"
+first_exec_dir="build/$first_module"
+if [[ "$first_module" == addition || "$first_module" == min || "$first_module" == gcd || "$first_module" == bitwise_xor ]]; then
+  first_exec_dir="build/reduction/$first_module"
+fi
+first_exe=$(find "$first_exec_dir" -type f -perm -111 ! -name '.*' | head -n1)
+first_res="$output_dir/$(basename "$first_exe").csv"
 if [[ -f "$first_res" ]]; then
   mapfile -t ns < <(tail -n +2 "$first_res" | cut -d',' -f1 | sort -n | uniq)
 else
@@ -130,10 +141,14 @@ fi
 for n in "${ns[@]}"; do
   line="$n"
   for module in "${modules[@]}"; do
-    mapfile -t exes < <(find "$module" -type f -name '*.out')
+    exec_dir="build/$module"
+    if [[ "$module" == addition || "$module" == min || "$module" == gcd || "$module" == bitwise_xor ]]; then
+      exec_dir="build/reduction/$module"
+    fi
+    mapfile -t exes < <(find "$exec_dir" -type f -perm -111 ! -name '.*')
     for exe in "${exes[@]}"; do
-      exe_name=$(basename "$exe" .out)
-      res_file="$output_dir/${exe_name}Results.csv"
+      exe_name=$(basename "$exe")
+      res_file="$output_dir/${exe_name}.csv"
       if [[ -f "$res_file" ]]; then
         val=$(grep "^${n}," "$res_file" | cut -d',' -f3)
       else
@@ -146,4 +161,3 @@ for n in "${ns[@]}"; do
 done
 
 echo "All done. Results saved in $output_dir"
-

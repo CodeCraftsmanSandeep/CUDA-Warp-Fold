@@ -10,13 +10,13 @@ On an NVIDIA GPU with compute capability 7.5, warp-stride addition over 2.11 bil
 
 | Folder | Problem | Input |
 |---|---|---|
-| `Reduction/Addition` | Sum of one array | one vector file |
-| `Reduction/Min` | Minimum of one array | one vector file |
-| `Reduction/GCD` | GCD of one array | one vector file |
-| `Reduction/BitwiseXor` | XOR of one array | one vector file |
-| `DotProduct` | Dot product of two vectors | two vector files |
-| `L1Norm`, `L2Norm`, `LInfNorm` | Vector norms | two vector files |
-| `applications/Frobenius_norm` | Matrix Frobenius norm | one matrix file |
+| `src/reduction/addition` | Sum of one array | one vector file |
+| `src/reduction/min` | Minimum of one array | one vector file |
+| `src/reduction/gcd` | GCD of one array | one vector file |
+| `src/reduction/bitwise_xor` | XOR of one array | one vector file |
+| `src/dot_product` | Dot product of two vectors | two vector files |
+| `src/l1_norm`, `src/l2_norm`, `src/linf_norm` | Vector norms | two vector files |
+| `src/frobenius_norm` | Matrix Frobenius norm | one matrix file |
 
 Every GPU program prints a CSV line with the result and the mean, median, and standard deviation over 11 timed runs. The first run is checked against a CPU result.
 
@@ -35,7 +35,7 @@ cd CudaWrapfold
 If your GPU is not `sm_75`:
 
 ```bash
-make ARCH=sm_80 Addition
+make ARCH=sm_80 addition
 ```
 
 Replace `sm_80` with your compute capability.
@@ -44,18 +44,18 @@ Replace `sm_80` with your compute capability.
 
 ```bash
 git submodule update --init --recursive
-make Addition
+make addition
 make generator
 ./run.sh generate 10000000
-./Reduction/Addition/warpStride.out input/int_10000000.txt
+./build/reduction/addition/warp_stride input/int_10000000.txt
 ```
 
 Two-vector kernels take two files of the same length:
 
 ```bash
-make DotProduct
+make dot_product
 ./run.sh generate-pair 10000000
-./DotProduct/warpStride.out inputs/int1_10000000.txt inputs/int2_10000000.txt
+./build/dot_product/warp_stride input/pairs/int1_10000000.txt input/pairs/int2_10000000.txt
 ```
 
 Useful commands:
@@ -99,10 +99,10 @@ Warp-stride keeps neighboring threads on neighboring addresses, which is the acc
 
 Start with these files:
 
-1. [`Reduction/Addition/gridStride.cu`](Reduction/Addition/gridStride.cu)
-2. [`Reduction/Addition/blockStride.cu`](Reduction/Addition/blockStride.cu)
-3. [`Reduction/Addition/warpStride.cu`](Reduction/Addition/warpStride.cu)
-4. [`Reduction/Addition/src.cu`](Reduction/Addition/src.cu) for host setup, timing, and the CPU check
+1. [`src/reduction/addition/grid_stride.cu`](src/reduction/addition/grid_stride.cu)
+2. [`src/reduction/addition/block_stride.cu`](src/reduction/addition/block_stride.cu)
+3. [`src/reduction/addition/warp_stride.cu`](src/reduction/addition/warp_stride.cu)
+4. [`src/reduction/addition/src.cu`](src/reduction/addition/src.cu) for host setup, timing, and the CPU check
 
 ## Published results
 
@@ -128,17 +128,19 @@ Small arrays can favor grid-stride. The warp-stride and block-stride gains show 
 
 ```text
 CudaWrapfold/
-├── Reduction/           Addition, Min, GCD, BitwiseXor
-├── DotProduct/          Two-vector dot product
-├── L1Norm/ L2Norm/ LInfNorm/
-├── applications/        Frobenius norm
+├── src/                 Kernel sources, one folder per problem
+│   ├── reduction/       addition, min, gcd, bitwise_xor
+│   ├── dot_product/
+│   ├── l1_norm/ l2_norm/ linf_norm/
+│   └── frobenius_norm/
 ├── include/             Shared CUDA helpers and CCCL submodule
+├── tools/               Input generator
 ├── results/             Published benchmark CSVs
 ├── samples/             Tiny inputs that show the file format
 ├── scripts/             Batch experiment scripts and repo checks
-├── Makefile             Build every kernel
+├── Makefile             Build every kernel into build/
 ├── run.sh               Demo, input generation, and one-shot runs
-└── input_generator.cpp  Random integer vectors
+└── build/               Compiled binaries (created by make)
 ```
 
 `scripts/` still contains the original batch runners. New users should start with `./run.sh`.

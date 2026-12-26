@@ -18,16 +18,16 @@ need README.md
 need LICENSE
 need Makefile
 need run.sh
-need input_generator.cpp
+need tools/input_generator.cpp
 need include/project_defs.cuh
 need samples/vector_8.txt
 need samples/matrix_2x3.txt
-need Reduction/Addition/warpStride.cu
-need Reduction/Addition/src.cu
-need DotProduct/warpStride.cu
-need results/Addition/warpStrideResults.csv
-need results/Addition/thrustAddition.csv
-need results/Addition/CUBAddition.csv
+need src/reduction/addition/warp_stride.cu
+need src/reduction/addition/src.cu
+need src/dot_product/warp_stride.cu
+need results/reduction/addition/warp_stride.csv
+need results/reduction/addition/thrust.csv
+need results/reduction/addition/cub.csv
 
 echo "Checking CCCL submodule..."
 if [[ ! -f include/cccl/cub/cub/cub.cuh ]]; then

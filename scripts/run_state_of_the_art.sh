@@ -6,20 +6,20 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 INPUT_DIR="${1:-input}"
-RESULTS_DIR="${2:-results/Addition}"
+RESULTS_DIR="${2:-results/reduction/addition}"
 
 mkdir -p "$RESULTS_DIR"
 
-THRUST_RES="$RESULTS_DIR/thrustAddition.csv"
-CUB_RES="$RESULTS_DIR/CUBAddition.csv"
+THRUST_RES="$RESULTS_DIR/thrust.csv"
+CUB_RES="$RESULTS_DIR/cub.csv"
 
 echo "File-name,N,Result,Num-of-runs,Mean-time(ms),Median-time(ms),Standard-deviation(ms)" > "$THRUST_RES"
 echo "File-name,N,Result,Num-of-runs,Mean-time(ms),Median-time(ms),Standard-deviation(ms)" > "$CUB_RES"
 
 for input_file in "$INPUT_DIR"/*.txt; do
     echo "Processing $input_file"
-    ./Reduction/Addition/thrustAddition.out "$input_file" | tail -n 1 >> "$THRUST_RES"
-    ./Reduction/Addition/CUBAddition.out "$input_file" | tail -n 1 >> "$CUB_RES"
+    ./build/reduction/addition/thrust "$input_file" | tail -n 1 >> "$THRUST_RES"
+    ./build/reduction/addition/cub "$input_file" | tail -n 1 >> "$CUB_RES"
 done
 
 for file in "$THRUST_RES" "$CUB_RES"; do

@@ -6,28 +6,32 @@ NVCC      ?= nvcc
 CXX       ?= g++
 ARCH      ?= sm_75
 OPT       ?= -O3
+BUILD     := build
 INCLUDES  := -Iinclude -Iinclude/cccl/cub -Iinclude/cccl/thrust -Iinclude/cccl/libcudacxx/include
 NVCCFLAGS := $(OPT) -arch=$(ARCH) $(INCLUDES)
 CXXFLAGS  := $(OPT) -std=c++17
 
-.PHONY: all help check-nvcc check-cccl generator \
-	Addition BitwiseXOR GCD Min \
-	DotProduct L1Norm L2Norm LInfNorm Frobenius \
+REDUCTION_MODULES := addition min gcd bitwise_xor
+PAIR_MODULES      := dot_product l1_norm l2_norm linf_norm
+
+.PHONY: all help check-nvcc check-cccl generator reduction \
+	addition min gcd bitwise_xor \
+	dot_product l1_norm l2_norm linf_norm frobenius_norm \
 	clean demo check
 
-all: check-nvcc check-cccl Addition BitwiseXOR GCD Min DotProduct L1Norm L2Norm LInfNorm Frobenius
+all: check-nvcc check-cccl reduction $(PAIR_MODULES) frobenius_norm
 
 help:
 	@echo "CudaWrapfold build targets"
-	@echo "  make                 Build every kernel"
-	@echo "  make Addition        Build addition reduction kernels"
-	@echo "  make DotProduct      Build dot-product kernels"
-	@echo "  make L1Norm          Build L1 norm kernels"
-	@echo "  make generator       Build the input generator"
-	@echo "  make demo            Build, generate a small input, and run addition kernels"
-	@echo "  make check           Check sources, scripts, and the CCCL submodule"
-	@echo "  make clean           Remove compiled binaries"
-	@echo "  make ARCH=sm_80      Compile for a different GPU architecture"
+	@echo "  make                    Build every kernel"
+	@echo "  make addition           Build addition reduction kernels"
+	@echo "  make dot_product        Build dot-product kernels"
+	@echo "  make l1_norm            Build L1 norm kernels"
+	@echo "  make generator          Build the input generator"
+	@echo "  make demo               Build, generate a small input, and run addition kernels"
+	@echo "  make check              Check sources, scripts, and the CCCL submodule"
+	@echo "  make clean              Remove compiled binaries"
+	@echo "  make ARCH=sm_80         Compile for a different GPU architecture"
 	@echo
 	@echo "First run:"
 	@echo "  git submodule update --init --recursive"
@@ -45,67 +49,49 @@ check-cccl:
 		exit 1; \
 	}
 
-generator: input_generator
+generator: $(BUILD)/input_generator
 
-input_generator: input_generator.cpp
-	$(CXX) $(CXXFLAGS) input_generator.cpp -o input_generator
+$(BUILD)/input_generator: tools/input_generator.cpp
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) tools/input_generator.cpp -o $(BUILD)/input_generator
 
 # ----- Reduction: one input file -----
 
 define BUILD_REDUCTION
 $(1): check-nvcc check-cccl
-	$(NVCC) $(NVCCFLAGS) Reduction/$(1)/src.cu Reduction/$(1)/gridStride.cu  -o Reduction/$(1)/gridStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/$(1)/src.cu Reduction/$(1)/blockStride.cu -o Reduction/$(1)/blockStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/$(1)/src.cu Reduction/$(1)/warpStride.cu  -o Reduction/$(1)/warpStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/$(1)/thrust$(1).cu -o Reduction/$(1)/thrust$(1).out
-	$(NVCC) $(NVCCFLAGS) Reduction/$(1)/CUB$(1).cu    -o Reduction/$(1)/CUB$(1).out
+	@mkdir -p $(BUILD)/reduction/$(1)
+	$(NVCC) $(NVCCFLAGS) src/reduction/$(1)/src.cu src/reduction/$(1)/grid_stride.cu  -o $(BUILD)/reduction/$(1)/grid_stride
+	$(NVCC) $(NVCCFLAGS) src/reduction/$(1)/src.cu src/reduction/$(1)/block_stride.cu -o $(BUILD)/reduction/$(1)/block_stride
+	$(NVCC) $(NVCCFLAGS) src/reduction/$(1)/src.cu src/reduction/$(1)/warp_stride.cu  -o $(BUILD)/reduction/$(1)/warp_stride
+	$(NVCC) $(NVCCFLAGS) src/reduction/$(1)/thrust.cu -o $(BUILD)/reduction/$(1)/thrust
+	$(NVCC) $(NVCCFLAGS) src/reduction/$(1)/cub.cu    -o $(BUILD)/reduction/$(1)/cub
 endef
 
-$(eval $(call BUILD_REDUCTION,Addition))
+$(foreach module,$(REDUCTION_MODULES),$(eval $(call BUILD_REDUCTION,$(module))))
 
-BitwiseXOR: check-nvcc check-cccl
-	$(NVCC) $(NVCCFLAGS) Reduction/BitwiseXor/src.cu Reduction/BitwiseXor/gridStride.cu  -o Reduction/BitwiseXor/gridStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/BitwiseXor/src.cu Reduction/BitwiseXor/blockStride.cu -o Reduction/BitwiseXor/blockStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/BitwiseXor/src.cu Reduction/BitwiseXor/warpStride.cu  -o Reduction/BitwiseXor/warpStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/BitwiseXor/thrustXOR.cu -o Reduction/BitwiseXor/thrustXOR.out
-	$(NVCC) $(NVCCFLAGS) Reduction/BitwiseXor/CUBXOR.cu    -o Reduction/BitwiseXor/CUBXOR.out
-
-GCD: check-nvcc check-cccl
-	$(NVCC) $(NVCCFLAGS) Reduction/GCD/src.cu Reduction/GCD/gridStride.cu  -o Reduction/GCD/gridStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/GCD/src.cu Reduction/GCD/blockStride.cu -o Reduction/GCD/blockStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/GCD/src.cu Reduction/GCD/warpStride.cu  -o Reduction/GCD/warpStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/GCD/thrustGCD.cu -o Reduction/GCD/thrustGCD.out
-	$(NVCC) $(NVCCFLAGS) Reduction/GCD/CUBGCD.cu    -o Reduction/GCD/CUBGCD.out
-
-Min: check-nvcc check-cccl
-	$(NVCC) $(NVCCFLAGS) Reduction/Min/src.cu Reduction/Min/gridStride.cu  -o Reduction/Min/gridStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/Min/src.cu Reduction/Min/blockStride.cu -o Reduction/Min/blockStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/Min/src.cu Reduction/Min/warpStride.cu  -o Reduction/Min/warpStride.out
-	$(NVCC) $(NVCCFLAGS) Reduction/Min/thrustMin.cu -o Reduction/Min/thrustMin.out
-	$(NVCC) $(NVCCFLAGS) Reduction/Min/CUBMin.cu    -o Reduction/Min/CUBMin.out
+reduction: $(REDUCTION_MODULES)
 
 # ----- Two-vector kernels -----
 
 define BUILD_PAIR
 $(1): check-nvcc check-cccl
-	$(NVCC) $(NVCCFLAGS) $(1)/src.cu $(1)/gridStride.cu  -o $(1)/gridStride.out
-	$(NVCC) $(NVCCFLAGS) $(1)/src.cu $(1)/blockStride.cu -o $(1)/blockStride.out
-	$(NVCC) $(NVCCFLAGS) $(1)/src.cu $(1)/warpStride.cu  -o $(1)/warpStride.out
-	$(NVCC) $(NVCCFLAGS) $(1)/thrust$(1).cu -o $(1)/thrust$(1).out
-	$(NVCC) $(NVCCFLAGS) $(1)/CUB$(1).cu    -o $(1)/CUB$(1).out
-	$(NVCC) $(NVCCFLAGS) $(1)/hostCompute.cu -o $(1)/hostCompute.out
+	@mkdir -p $(BUILD)/$(1)
+	$(NVCC) $(NVCCFLAGS) src/$(1)/src.cu src/$(1)/grid_stride.cu  -o $(BUILD)/$(1)/grid_stride
+	$(NVCC) $(NVCCFLAGS) src/$(1)/src.cu src/$(1)/block_stride.cu -o $(BUILD)/$(1)/block_stride
+	$(NVCC) $(NVCCFLAGS) src/$(1)/src.cu src/$(1)/warp_stride.cu  -o $(BUILD)/$(1)/warp_stride
+	$(NVCC) $(NVCCFLAGS) src/$(1)/thrust.cu -o $(BUILD)/$(1)/thrust
+	$(NVCC) $(NVCCFLAGS) src/$(1)/cub.cu    -o $(BUILD)/$(1)/cub
+	$(NVCC) $(NVCCFLAGS) src/$(1)/host_compute.cu -o $(BUILD)/$(1)/host_compute
 endef
 
-$(eval $(call BUILD_PAIR,DotProduct))
-$(eval $(call BUILD_PAIR,L1Norm))
-$(eval $(call BUILD_PAIR,L2Norm))
-$(eval $(call BUILD_PAIR,LInfNorm))
+$(foreach module,$(PAIR_MODULES),$(eval $(call BUILD_PAIR,$(module))))
 
-Frobenius: check-nvcc
-	$(NVCC) $(NVCCFLAGS) applications/Frobenius_norm/src.cu applications/Frobenius_norm/gridStride.cu  -o applications/Frobenius_norm/gridStride.out
-	$(NVCC) $(NVCCFLAGS) applications/Frobenius_norm/src.cu applications/Frobenius_norm/blockStride.cu -o applications/Frobenius_norm/blockStride.out
-	$(NVCC) $(NVCCFLAGS) applications/Frobenius_norm/src.cu applications/Frobenius_norm/warpStride.cu  -o applications/Frobenius_norm/warpStride.out
-	$(NVCC) $(NVCCFLAGS) applications/Frobenius_norm/hostCompute.cu -o applications/Frobenius_norm/hostCompute.out
+frobenius_norm: check-nvcc
+	@mkdir -p $(BUILD)/frobenius_norm
+	$(NVCC) $(NVCCFLAGS) src/frobenius_norm/src.cu src/frobenius_norm/grid_stride.cu  -o $(BUILD)/frobenius_norm/grid_stride
+	$(NVCC) $(NVCCFLAGS) src/frobenius_norm/src.cu src/frobenius_norm/block_stride.cu -o $(BUILD)/frobenius_norm/block_stride
+	$(NVCC) $(NVCCFLAGS) src/frobenius_norm/src.cu src/frobenius_norm/warp_stride.cu  -o $(BUILD)/frobenius_norm/warp_stride
+	$(NVCC) $(NVCCFLAGS) src/frobenius_norm/host_compute.cu -o $(BUILD)/frobenius_norm/host_compute
 
 demo:
 	./run.sh demo
@@ -114,5 +100,5 @@ check:
 	@bash scripts/check_repo.sh
 
 clean:
+	rm -rf $(BUILD)
 	find . -name '*.out' -not -path './include/cccl/*' -delete
-	rm -f input_generator

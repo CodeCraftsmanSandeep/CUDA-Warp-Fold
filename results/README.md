@@ -4,14 +4,14 @@ These CSV files are from the original GPU runs. They are kept so the numbers in 
 
 | Path | Contents |
 |---|---|
-| `Addition/` | Grid, block, and warp addition times, plus Thrust and CUB |
-| `Min/`, `GCD/`, `BitwiseXOR/` | Other reductions, including Thrust and CUB |
-| `DotProduct/` | Two-vector dot product |
-| `L1Norm/`, `L2Norm/`, `LInfNorm/` | Library comparisons for the 10 standard sizes |
-| `L1Norm/sweep/`, `L2Norm/sweep/`, `LInfNorm/sweep/` | Denser sweeps, including the CPU baseline |
-| `Frobenius/` | Matrix Frobenius-norm timings |
+| `reduction/addition/` | Grid, block, and warp addition times, plus Thrust and CUB |
+| `reduction/min/`, `reduction/gcd/`, `reduction/bitwise_xor/` | Other reductions, including Thrust and CUB |
+| `dot_product/` | Two-vector dot product |
+| `l1_norm/`, `l2_norm/`, `linf_norm/` | Library comparisons for the 10 standard sizes |
+| `l1_norm/sweep/`, `l2_norm/sweep/`, `linf_norm/sweep/` | Denser sweeps, including the CPU baseline |
+| `frobenius_norm/` | Matrix Frobenius-norm timings |
 | `legacy/` | Earlier addition sweeps, unrolled kernels, and the speedup notebook |
 
 Times are milliseconds. In the sweep files, speedup is `grid_time / kernel_time`.
 
-`legacy/speed-up-calculation.ipynb` computes speedups from the older tree-reduction CSVs in the same folder.
+`legacy/speedup.ipynb` computes speedups from the older tree-reduction CSVs in the same folder.

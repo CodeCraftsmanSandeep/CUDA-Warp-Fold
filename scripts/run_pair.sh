@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run one two-vector binary over inputs/int1_*.txt and inputs/int2_*.txt.
+# Run one two-vector binary over input/pairs/int1_*.txt and input/pairs/int2_*.txt.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +12,7 @@ fi
 
 EXECUTABLE="$1"
 OUTPUT_FILE="$2"
-INPUT_DIR="inputs"
+INPUT_DIR="input/pairs"
 TEMP_RESULTS=$(mktemp)
 
 for f1 in "$INPUT_DIR"/int1_*.txt; do

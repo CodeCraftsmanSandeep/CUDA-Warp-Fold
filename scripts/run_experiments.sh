@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 if [ "$#" -ne 3 ]; then
-    echo "Usage: ./scripts/runExperiments.sh <exec_dir> <input_dir> <output_dir>"
+    echo "Usage: ./scripts/run_experiments.sh <exec_dir> <input_dir> <output_dir>"
     exit 1
 fi
 
@@ -16,10 +16,10 @@ RESULTS_DIR="$3"
 
 mkdir -p "$RESULTS_DIR"
 
-GRID_RES="$RESULTS_DIR/gridStrideResults.csv"
-BLOCK_RES="$RESULTS_DIR/blockStrideResults.csv"
-WARP_RES="$RESULTS_DIR/warpStrideResults.csv"
-SPEEDUP_RES="$RESULTS_DIR/speedUpResults.csv"
+GRID_RES="$RESULTS_DIR/grid_stride.csv"
+BLOCK_RES="$RESULTS_DIR/block_stride.csv"
+WARP_RES="$RESULTS_DIR/warp_stride.csv"
+SPEEDUP_RES="$RESULTS_DIR/speedup.csv"
 
 # Write headers with Result instead of Sum
 echo "File-name,N,Result,Num-of-runs,Mean-time(ms),Median-time(ms),Standard-deviation(ms)" > "$GRID_RES"
@@ -31,9 +31,9 @@ for input_file in "$INPUT_DIR"/*.txt; do
     echo "Processing $input_file"
 
     # Run and append results
-    "$EXEC_DIR/gridStride.out" "$input_file" | tail -n 1 >> "$GRID_RES"
-    "$EXEC_DIR/blockStride.out" "$input_file" | tail -n 1 >> "$BLOCK_RES"
-    "$EXEC_DIR/warpStride.out" "$input_file" | tail -n 1 >> "$WARP_RES"
+    "$EXEC_DIR/grid_stride" "$input_file" | tail -n 1 >> "$GRID_RES"
+    "$EXEC_DIR/block_stride" "$input_file" | tail -n 1 >> "$BLOCK_RES"
+    "$EXEC_DIR/warp_stride" "$input_file" | tail -n 1 >> "$WARP_RES"
 done
 
 # Sort the results files based on the N column (2nd column, numeric)
@@ -56,5 +56,4 @@ do
     echo "$grid_file,$block_speedup,$warp_speedup" >> "$SPEEDUP_RES"
 done
 
-echo "✅ All results written to $RESULTS_DIR/"
-
+echo "All results written to $RESULTS_DIR/"

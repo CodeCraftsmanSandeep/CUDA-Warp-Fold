@@ -67,7 +67,7 @@ void generateRandomArrays(const unsigned n, const int fd) {
 
 int main(int argc, char* argv[]) {
     if (argc < 3) {
-        std::cerr << "Usage: ./input_generator.out <size> <output_directory>\n";
+        std::cerr << "Usage: ./build/input_generator <size> <output_directory>\n";
         return 1;
     }
 
