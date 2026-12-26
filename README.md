@@ -1,24 +1,122 @@
+<div align="center">
+
 # CudaWrapfold
 
-CUDA kernels for reduction, dot product, and vector norms. Each kernel reads global memory with a **grid-stride**, **block-stride**, or **warp-stride** loop, then finishes with a tree reduction.
+**Warp-stride CUDA reductions that stay close to CUB, and beat Thrust on large arrays.**
 
-On an NVIDIA GPU with compute capability 7.5, warp-stride addition over 2.11 billion integers is about **56% faster than grid-stride** and about **19% faster than Thrust**. CUB is in the same range as warp-stride on that input.
+Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot product, and norms.
 
-[MIT License](LICENSE) · Talk: [Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf) · BID workshop, ICPP 2026
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CUDA](https://img.shields.io/badge/CUDA-sm__75-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
+[![Language](https://img.shields.io/badge/language-CUDA%20%2F%20C%2B%2B17-00599C)](src/)
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/CodeCraftsmanSandeep/CudaWrapfold/releases/tag/v1.0.0)
+[![Talk](https://img.shields.io/badge/ICPP%202026-BID%20talk-orange)](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
+
+</div>
+
+On compute capability 7.5, warp-stride addition of **2.11 billion integers** finishes in **14.46 ms**. That is **1.56x** grid-stride and **1.19x** Thrust. CUB lands at **14.39 ms** on the same input.
+
+<div align="center">
+
+| 2.11B ints | Warp vs grid | Warp vs Thrust | Pair kernels at 1.25B |
+|:---:|:---:|:---:|:---:|
+| **14.46 ms** | **1.56x** | **1.19x** | **~1.40x** vs grid |
+
+</div>
+
+---
+
+## Why the loop pattern matters
+
+A reduction is mostly memory traffic. The arithmetic is cheap. The question is whether neighboring threads read neighboring addresses.
+
+```text
+Grid-stride     thread t  ->  A[t], A[t+grid], A[t+2*grid], ...
+Block-stride    a block walks one contiguous chunk, stride = blockDim
+Warp-stride     a warp walks one contiguous chunk, stride = 32
+```
+
+Warp-stride keeps a warp on 32 consecutive `int`s. That is the access pattern global memory is built for. After the load loop, each kernel finishes with warp shuffles and a small shared-memory tree.
+
+```mermaid
+flowchart LR
+  A[Device array] --> G[Grid-stride loads]
+  A --> B[Block-stride loads]
+  A --> W[Warp-stride loads]
+  G --> R[Warp shuffle + shared tree]
+  B --> R
+  W --> R
+  R --> S[One scalar]
+```
+
+Start with these four files:
+
+1. [`src/reduction/addition/grid_stride.cu`](src/reduction/addition/grid_stride.cu)
+2. [`src/reduction/addition/block_stride.cu`](src/reduction/addition/block_stride.cu)
+3. [`src/reduction/addition/warp_stride.cu`](src/reduction/addition/warp_stride.cu)
+4. [`src/reduction/addition/src.cu`](src/reduction/addition/src.cu) for host setup, timing, and the CPU check
+
+---
+
+## Headline results
+
+Times are mean milliseconds over 11 timed runs. Host-to-device copies sit outside the timer. Full CSVs are in [`results/`](results/).
+
+### Addition, N = 2,110,000,000
+
+```text
+Grid-stride   ████████████████████  22.59 ms    1.00x
+Block-stride  █████████████████     19.66 ms    1.15x
+Thrust        ███████████████       17.20 ms    1.31x
+Warp-stride   ████████████          14.46 ms    1.56x
+CUB           ████████████          14.39 ms    1.57x
+```
+
+| Kernel | Mean (ms) | Median (ms) | Stddev (ms) | vs grid-stride | Effective read BW |
+|---|---:|---:|---:|---:|---:|
+| Grid-stride | 22.59 | 22.59 | 0.03 | 1.00x | 374 GB/s |
+| Block-stride | 19.66 | 17.55 | 7.02 | 1.15x | 429 GB/s |
+| Thrust | 17.20 | 17.20 | 0.11 | 1.31x | 491 GB/s |
+| **Warp-stride** | **14.46** | **14.45** | **0.02** | **1.56x** | **584 GB/s** |
+| CUB | 14.39 | 14.38 | 0.02 | 1.57x | 587 GB/s |
+
+Effective bandwidth is `N * 4 bytes / mean time`. It is a way to compare kernels on this run, measured on one `sm_75` GPU.
+
+Warp-stride pulls ahead once each thread has enough work. At N = 3.8 million, grid-stride is still faster. From N = 10 million upward, warp-stride wins every published addition size.
+
+### Same story on the other memory-bound kernels
+
+| Problem | N | Grid (ms) | Warp (ms) | Warp vs grid | Warp vs Thrust | Warp vs CUB |
+|---|---:|---:|---:|---:|---:|---:|
+| Min | 2.11B | 22.82 | 14.44 | 1.58x | 1.25x | 1.00x |
+| Bitwise XOR | 2.11B | 22.42 | 14.45 | 1.55x | 1.20x | 1.00x |
+| Dot product | 1.25B | 24.06 | 17.07 | 1.41x | 1.30x | 1.30x |
+| L1 norm | 1.25B | 23.85 | 17.07 | 1.40x | 1.23x | 1.21x |
+| L2 norm | 1.25B | 24.02 | 17.07 | 1.41x | 1.25x | 1.26x |
+| L-inf norm | 1.25B | 23.75 | 17.08 | 1.39x | 1.19x | 1.16x |
+| Frobenius | 2.00B cells | 21.34 | 13.71 | 1.56x | CPU 7801 ms | — |
+
+GCD is the exception. Each step does integer division, so the kernel is compute-heavy. At N = 2.11B, warp-stride is **29.47 ms** and grid-stride is **27.59 ms**. The memory pattern helps most when the kernel is waiting on loads.
+
+Frobenius warp-stride is about **569x** the CPU baseline on the largest matrix (`results/frobenius_norm/`).
+
+---
 
 ## What you can run
 
 | Folder | Problem | Input |
 |---|---|---|
-| `src/reduction/addition` | Sum of one array | one vector file |
-| `src/reduction/min` | Minimum of one array | one vector file |
-| `src/reduction/gcd` | GCD of one array | one vector file |
-| `src/reduction/bitwise_xor` | XOR of one array | one vector file |
-| `src/dot_product` | Dot product of two vectors | two vector files |
-| `src/l1_norm`, `src/l2_norm`, `src/linf_norm` | Vector norms | two vector files |
-| `src/frobenius_norm` | Matrix Frobenius norm | one matrix file |
+| [`src/reduction/addition`](src/reduction/addition) | Sum of one array | one vector file |
+| [`src/reduction/min`](src/reduction/min) | Minimum of one array | one vector file |
+| [`src/reduction/gcd`](src/reduction/gcd) | GCD of one array | one vector file |
+| [`src/reduction/bitwise_xor`](src/reduction/bitwise_xor) | XOR of one array | one vector file |
+| [`src/dot_product`](src/dot_product) | Dot product of two vectors | two vector files |
+| [`src/l1_norm`](src/l1_norm), [`src/l2_norm`](src/l2_norm), [`src/linf_norm`](src/linf_norm) | Vector norms | two vector files |
+| [`src/frobenius_norm`](src/frobenius_norm) | Matrix Frobenius norm | one matrix file |
 
-Every GPU program prints a CSV line with the result and the mean, median, and standard deviation over 11 timed runs. The first run is checked against a CPU result.
+Every GPU program prints a CSV line with the result and the mean, median, and standard deviation. The first run is checked against a CPU result.
+
+---
 
 ## Quick start
 
@@ -40,7 +138,7 @@ make ARCH=sm_80 addition
 
 Replace `sm_80` with your compute capability.
 
-## Build and run by hand
+### Build and run by hand
 
 ```bash
 git submodule update --init --recursive
@@ -58,14 +156,14 @@ make dot_product
 ./build/dot_product/warp_stride input/pairs/int1_10000000.txt input/pairs/int2_10000000.txt
 ```
 
-Useful commands:
-
 ```bash
 make help
 ./run.sh --help
 make check
 make clean
 ```
+
+---
 
 ## Input format
 
@@ -87,42 +185,7 @@ A sample file is in [`samples/vector_8.txt`](samples/vector_8.txt). Generate lar
 
 A Frobenius-norm file starts with `2 rows cols`, then the matrix values. See [`samples/matrix_2x3.txt`](samples/matrix_2x3.txt).
 
-## How the three loops read memory
-
-For an array `A[0..N)`:
-
-- **Grid-stride.** Thread `t` reads `A[t]`, `A[t + gridSize]`, `A[t + 2*gridSize]`, …
-- **Block-stride.** Threads in a block walk a contiguous chunk with stride `blockDim`.
-- **Warp-stride.** Threads in a warp walk a contiguous chunk with stride 32.
-
-Warp-stride keeps neighboring threads on neighboring addresses, which is the access pattern global memory likes. The kernels then reduce with warp shuffles and a small shared-memory tree.
-
-Start with these files:
-
-1. [`src/reduction/addition/grid_stride.cu`](src/reduction/addition/grid_stride.cu)
-2. [`src/reduction/addition/block_stride.cu`](src/reduction/addition/block_stride.cu)
-3. [`src/reduction/addition/warp_stride.cu`](src/reduction/addition/warp_stride.cu)
-4. [`src/reduction/addition/src.cu`](src/reduction/addition/src.cu) for host setup, timing, and the CPU check
-
-## Published results
-
-CSV files from the original GPU runs are in [`results/`](results/). Times are milliseconds.
-
-Addition, `N = 2,110,000,000`:
-
-| Kernel | Mean time (ms) | Speedup vs grid-stride |
-|---|---:|---:|
-| Grid-stride | 22.59 | 1.00x |
-| Block-stride | 19.66 | 1.15x |
-| Warp-stride | 14.46 | 1.56x |
-| Thrust | 17.20 | 1.31x |
-| CUB | 14.39 | 1.57x |
-
-Dot product, `N = 1,250,000,000`: warp-stride is about **1.41x** grid-stride.  
-L1 norm, `N = 1,000,000,000`: warp-stride is about **1.37x** grid-stride.  
-See [`results/README.md`](results/README.md) for the CSV layout.
-
-Small arrays can favor grid-stride. The warp-stride and block-stride gains show up once each thread has enough work.
+---
 
 ## Repository layout
 
@@ -143,7 +206,17 @@ CudaWrapfold/
 └── build/               Compiled binaries (created by make)
 ```
 
-`scripts/` still contains the original batch runners. New users should start with `./run.sh`.
+`scripts/` still contains the original batch runners. New users should start with `./run.sh`. CSV layout is in [`results/README.md`](results/README.md).
+
+---
+
+## Talk
+
+The loop patterns and the original measurements were presented at the BID workshop, ICPP 2026:
+
+**[Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)**
+
+---
 
 ## Requirements
 
@@ -152,7 +225,9 @@ CudaWrapfold/
 - C++17 host compiler
 - Git submodules (`include/cccl`)
 
-The published numbers were measured on compute capability 7.5. Other GPUs will compile with `ARCH=sm_XX`, and the ranking of kernels can change.
+The published numbers were measured on compute capability 7.5. Other GPUs compile with `ARCH=sm_XX`, and the ranking of kernels can change.
+
+---
 
 ## License
 
