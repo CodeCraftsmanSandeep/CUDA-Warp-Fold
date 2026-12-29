@@ -11,6 +11,7 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![Language](https://img.shields.io/badge/language-CUDA%20%2F%20C%2B%2B17-00599C)](src/)
 [![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold/releases/tag/v1.1.0)
 [![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
+[![Paper](https://img.shields.io/badge/paper-PDF-blue)](docs/bid_workshop_2026_paper.pdf)
 [![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
 [![YouTube](https://img.shields.io/badge/YouTube-watch%20from%20the%20start-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=0s)
 
@@ -211,7 +212,7 @@ Cuda-Warp-Fold/
 ├── include/             Shared CUDA helpers and CCCL submodule
 ├── tools/               Input generator
 ├── results/             Published benchmark CSVs
-├── docs/                BID Workshop 2026 slides and video thumbnail
+├── docs/                BID Workshop 2026 paper, slides, and video thumbnail
 ├── samples/             Tiny inputs that show the file format
 ├── scripts/             Batch experiment scripts and repo checks
 ├── Makefile             Build every kernel into build/
@@ -240,13 +241,14 @@ Playlist: [Btech Thesis Project Presentation](https://www.youtube.com/playlist?l
 
 ## BID Workshop 2026
 
-This work was presented at [BID Workshop 2026](https://parallel.computer/) (Benchmarking in the Data Center), co-located with ICPP 2026.
+This work was presented at [BID Workshop 2026](https://parallel.computer/) (Benchmarking in the Data Center), co-located with ICPP 2026. The paper is **Enhancing GPU Performance through Optimized Loop Patterns**.
 
 - Workshop website: [parallel.computer](https://parallel.computer/)
+- Paper in this repo: [`docs/bid_workshop_2026_paper.pdf`](docs/bid_workshop_2026_paper.pdf)
 - Slides in this repo: [`docs/bid_workshop_2026_slides.pdf`](docs/bid_workshop_2026_slides.pdf)
 - Original slides URL: [Enhancing GPU Performance through Optimized Loop Patterns](https://parallel.computer/presentations/ICPP26/Sandeep.pdf)
 
-The PDF is stored in the repository so the slides stay available if the workshop URL is taken down.
+The PDFs are stored in the repository so the paper and slides stay available if the workshop URL is taken down.
 
 ---
 

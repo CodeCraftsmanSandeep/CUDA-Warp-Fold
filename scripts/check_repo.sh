@@ -28,6 +28,7 @@ need src/dot_product/warp_stride.cu
 need results/reduction/addition/warp_stride.csv
 need results/reduction/addition/thrust.csv
 need results/reduction/addition/cub.csv
+need docs/bid_workshop_2026_paper.pdf
 need docs/bid_workshop_2026_slides.pdf
 need docs/youtube_video_thumb.jpg
 
