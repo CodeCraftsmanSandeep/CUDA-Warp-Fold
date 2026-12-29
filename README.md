@@ -1,6 +1,6 @@
 <div align="center">
 
-# Cuda-Warp-Fold
+# CUDA-Warp-Fold
 
 **Warp-stride CUDA reductions that stay close to CUB, and beat Thrust on large arrays.**
 
@@ -9,7 +9,7 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CUDA](https://img.shields.io/badge/CUDA-sm__75-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![Language](https://img.shields.io/badge/language-CUDA%20%2F%20C%2B%2B17-00599C)](src/)
-[![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/CUDA-Warp-Fold/releases/tag/v1.1.0)
 [![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
 [![Paper](https://img.shields.io/badge/paper-PDF-blue)](docs/bid_workshop_2026_paper.pdf)
 [![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
@@ -133,11 +133,11 @@ Every GPU program prints a CSV line with the result and the mean, median, and st
 
 You need an NVIDIA GPU, the CUDA toolkit (`nvcc`), and a C++17 compiler.
 
-Clone [Cuda-Warp-Fold](https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold), then run the demo:
+Clone [CUDA-Warp-Fold](https://github.com/CodeCraftsmanSandeep/CUDA-Warp-Fold), then run the demo:
 
 ```bash
-git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold.git
-cd Cuda-Warp-Fold
+git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/CUDA-Warp-Fold.git
+cd CUDA-Warp-Fold
 ./run.sh demo
 ```
 
@@ -203,7 +203,7 @@ A Frobenius-norm file starts with `2 rows cols`, then the matrix values. See [`s
 ## Repository layout
 
 ```text
-Cuda-Warp-Fold/
+CUDA-Warp-Fold/
 ├── src/                 Kernel sources, one folder per problem
 │   ├── reduction/       addition, min, gcd, bitwise_xor
 │   ├── dot_product/

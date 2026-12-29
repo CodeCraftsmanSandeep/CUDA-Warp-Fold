@@ -1,4 +1,4 @@
-# Cuda-Warp-Fold
+# CUDA-Warp-Fold
 # Override the GPU architecture if needed, for example:
 #   make ARCH=sm_80
 
@@ -22,7 +22,7 @@ PAIR_MODULES      := dot_product l1_norm l2_norm linf_norm
 all: check-nvcc check-cccl reduction $(PAIR_MODULES) frobenius_norm
 
 help:
-	@echo "Cuda-Warp-Fold build targets"
+	@echo "CUDA-Warp-Fold build targets"
 	@echo "  make                    Build every kernel"
 	@echo "  make addition           Build addition reduction kernels"
 	@echo "  make dot_product        Build dot-product kernels"

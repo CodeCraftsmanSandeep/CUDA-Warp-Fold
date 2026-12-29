@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One entry point for building and running Cuda-Warp-Fold.
+# One entry point for building and running CUDA-Warp-Fold.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
