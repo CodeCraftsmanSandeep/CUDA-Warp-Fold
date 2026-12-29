@@ -1,6 +1,6 @@
 <div align="center">
 
-# CudaWrapfold
+# Cuda-Warp-Fold
 
 **Warp-stride CUDA reductions that stay close to CUB, and beat Thrust on large arrays.**
 
@@ -9,7 +9,7 @@ Grid-stride, block-stride, and warp-stride kernels for sum, min, GCD, XOR, dot p
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CUDA](https://img.shields.io/badge/CUDA-sm__75-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![Language](https://img.shields.io/badge/language-CUDA%20%2F%20C%2B%2B17-00599C)](src/)
-[![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/CudaWrapfold/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold/releases/tag/v1.1.0)
 [![BID Workshop 2026](https://img.shields.io/badge/BID%20Workshop-2026-orange)](https://parallel.computer/)
 [![Slides](https://img.shields.io/badge/slides-PDF-blue)](docs/bid_workshop_2026_slides.pdf)
 [![YouTube](https://img.shields.io/badge/YouTube-watch%20from%20the%20start-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=yqO2rcHplB8&t=0s)
@@ -132,11 +132,11 @@ Every GPU program prints a CSV line with the result and the mean, median, and st
 
 You need an NVIDIA GPU, the CUDA toolkit (`nvcc`), and a C++17 compiler.
 
-Clone [CudaWrapfold](https://github.com/CodeCraftsmanSandeep/CudaWrapfold), then run the demo:
+Clone [Cuda-Warp-Fold](https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold), then run the demo:
 
 ```bash
-git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/CudaWrapfold.git
-cd CudaWrapfold
+git clone --recurse-submodules https://github.com/CodeCraftsmanSandeep/Cuda-Warp-Fold.git
+cd Cuda-Warp-Fold
 ./run.sh demo
 ```
 
@@ -202,7 +202,7 @@ A Frobenius-norm file starts with `2 rows cols`, then the matrix values. See [`s
 ## Repository layout
 
 ```text
-CudaWrapfold/
+Cuda-Warp-Fold/
 ├── src/                 Kernel sources, one folder per problem
 │   ├── reduction/       addition, min, gcd, bitwise_xor
 │   ├── dot_product/
